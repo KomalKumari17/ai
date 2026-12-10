@@ -11,7 +11,7 @@ from openai import OpenAI
 dotenv.load_dotenv()
 
 client = OpenAI(
-    api_key=os.getenv("Groq_api_key"),
+    api_key=os.getenv("GROQ_API_KEY"),
     base_url="https://api.groq.com/openai/v1"
 )
 model = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2", encode_kwargs={'normalize_embeddings': True})
