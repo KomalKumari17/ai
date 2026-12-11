@@ -1,7 +1,7 @@
 import os 
 import dotenv
 from langchain_groq import ChatGroq
-from langchain_core.prompts import PromptTemplate
+from langchain_core.prompts import ChatPromptTemplate
 
 dotenv.load_dotenv()
 
@@ -14,14 +14,17 @@ class Agent:
             temperature=0.5,
         )
     def chat(self):
-        template = """
-        Dear {name}, We are pleased to inform you that your application for the position of {position} has been accepted. We were impressed with your qualifications and experience, and we believe that you will be a valuable addition to our team.
-        regards,
-        {sender}
-        """
-        prompt = PromptTemplate(input_variables=["name", "position", "sender"], template=template)
-        result = prompt.format(name="John Doe", position="Software Engineer", sender="Jane Smith")
-        print(result)      
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", "you are a translator that translates {source} to {target}"),
+            ("user", "{input}")
+        ])
+        chain = prompt | self.llm
+        response = chain.invoke({
+            "source": "English",
+            "target": "German",
+            "input": "Hello, how are you?"
+        })
+        print(response.content)
 
 def main():
     agent = Agent()
