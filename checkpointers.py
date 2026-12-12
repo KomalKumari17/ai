@@ -3,11 +3,11 @@ import dotenv
 from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 from langchain.agents import create_agent
-from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.postgres import PostgresSaver
 dotenv.load_dotenv()
 
 class Agent:
-    def __init__(self):
+    def __init__(self, checkpointer):
         self.llm = ChatGroq(
             model="openai/gpt-oss-20b",
             temperature=0.5,
@@ -18,7 +18,7 @@ class Agent:
             model=self.llm,
             tools=[],
             system_prompt="Give short answers.",
-            checkpointer=InMemorySaver()
+            checkpointer=checkpointer
         )
         self.iteration = 0
 
@@ -40,16 +40,30 @@ class Agent:
 
             config = {
                 'configurable': {
-                    'thread_id': 'session_1',
+                    'thread_id': active_session,
                 }
             }
             response = self.agent.invoke({"messages": HumanMessage(content=user_input)}, config=config)
 
             print(response['messages'][-1].content)
 
+        config_history = {
+                        'configurable': {
+                            'thread_id': active_session,
+                        }
+                    }
+        state =self.agent.get_state(config=config_history)
+        print(state.values['messages'])
 def main():
-    agent = Agent()
-    agent.chat_loop()
+    db_url = os.getenv("Database_URL")
+    if not db_url:
+        print("Database_URL not found in environment variables. Please set it in the .env file.")
+        return
+
+    with PostgresSaver.from_conn_string(db_url) as checkpointer:
+        checkpointer.setup()
+        agent = Agent(checkpointer)
+        agent.chat_loop()
 
 
 if __name__ == "__main__":
