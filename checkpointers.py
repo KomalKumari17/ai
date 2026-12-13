@@ -4,6 +4,7 @@ from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 from langchain.agents import create_agent
 from langgraph.checkpoint.postgres import PostgresSaver
+from langchain.agents.middleware import SummarizationMiddleware
 dotenv.load_dotenv()
 
 class Agent:
@@ -18,13 +19,19 @@ class Agent:
             model=self.llm,
             tools=[],
             system_prompt="Give short answers.",
-            checkpointer=checkpointer
+            checkpointer=checkpointer,
+            middleware=[
+                SummarizationMiddleware(
+                model=self.llm,
+                trigger=("tokens", 100),
+                keep=("messages", 5),
+            )]
         )
         self.iteration = 0
 
 
     def chat_loop(self):
-        active_session = 'session_1'
+        active_session = 'session_4'
         while True:
             self.iteration += 1
             user_input = input(f"{active_session} User (type 'q' to quit) type 'new' for a new session: ")
@@ -54,6 +61,8 @@ class Agent:
                     }
         state =self.agent.get_state(config=config_history)
         print(state.values['messages'])
+
+
 def main():
     db_url = os.getenv("Database_URL")
     if not db_url:
