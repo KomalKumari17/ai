@@ -1,35 +1,22 @@
-from typing import TypedDict
-from langgraph.graph import START, StateGraph
+from langgraph.graph import StateGraph, END
 
-class Essay(TypedDict):
-    topic: str
-    content: str
-    score: float
+def add(state):
+    return state + 1
 
-def write_essay(essay:Essay):
-    return {
-        'content': f"The essay is about {essay['topic']}."
-    }
+def multiply(state):
+    return state * 2
 
-def score_essay(essay:Essay):
-    return {
-        'score': 10
-    }
-
-#start -> write_essay -> score_essay
-builder = StateGraph(Essay)
-builder.add_node(write_essay)
-builder.add_node(score_essay)
+def should_continue(state):
+    return END if state > 10 else 'multiply'
 
 
-builder.add_edge(START, 'write_essay')
-builder.add_edge('write_essay', 'score_essay')
+#start -> multiply -> add -> should_continue -> (END or multiply)
+workflow = StateGraph(int)
 
-graph = builder.compile()
-state = graph.invoke({
-    'topic': 'programming',
-    'content': None,
-    'score': None
-    })
-
-print(state)
+workflow.add_node(multiply)
+workflow.add_node(add)
+workflow.add_edge('multiply', 'add')
+workflow.add_conditional_edges('add', should_continue)
+workflow.set_entry_point('multiply')
+app = workflow.compile()
+print(app.invoke(1))
