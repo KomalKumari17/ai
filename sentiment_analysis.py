@@ -24,7 +24,7 @@ class SentimentAnalyzer:
         ]
 
     def analyze_sentiment(self, message):
-        labels = ['finance', 'sports', 'health']
+        labels = ['Positive', 'Negative', 'Neutral']
         response = self.classifier(message, candidate_labels=labels)
         return response
 

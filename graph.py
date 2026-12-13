@@ -48,7 +48,7 @@ def review_draft(state:ContentState):
     }
 
 def should_revise(state:ContentState):
-    if state['score'] >= 11:
+    if state['score'] >= 8:
         return END
     elif state['revision_count'] >= 3:
         return END
